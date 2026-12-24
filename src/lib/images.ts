@@ -41,7 +41,7 @@ const CURATED_DETAIL: Record<string, string> = {
   "pxl-pod-241": "/art/optimized/curated-pxl-pod-241.webp",
   "pxl-pod-242": "/art/optimized/curated-pxl-pod-242.webp",
   "x0x-576": "/art/x0x-576.png",
-  // Operator - Repeat as Necessary (Art Blocks Engine via Verse, contract
+  // Operator - Repeat as necessary (Art Blocks Engine via Verse, contract
   // ...2ee0). Stored as raw SVG decoded from the contract's tokenURI
   // data: URL; same file serves detail + thumb (SVG scales).
   "repeat-as-necessary-1": "/art/repeat-as-necessary-1.svg",
@@ -78,7 +78,7 @@ const CURATED_THUMB: Record<string, string> = {
   "pxl-pod-241": "/art/thumbs/curated-pxl-pod-241.webp",
   "pxl-pod-242": "/art/thumbs/curated-pxl-pod-242.webp",
   "x0x-576": "/art/x0x-576.png",
-  // Operator - Repeat as Necessary (same SVGs as detail; vector scales).
+  // Operator - Repeat as necessary (same SVGs as detail; vector scales).
   "repeat-as-necessary-1": "/art/repeat-as-necessary-1.svg",
   "repeat-as-necessary-12": "/art/repeat-as-necessary-12.svg",
   "repeat-as-necessary-21": "/art/repeat-as-necessary-21.svg",

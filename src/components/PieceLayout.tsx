@@ -23,7 +23,7 @@ interface Props {
   video?: { src: string; poster?: string; original?: string };
   /** When the piece is an interactive on-chain HTML work, its data: URI — shown
       poster-by-default and run on demand inside a sandboxed iframe. (E.1) */
-  interactive?: { src: string };
+  interactive?: { src: string; backdrop?: string; allowSameOrigin?: boolean; unmountOnStop?: boolean };
   /** When the artwork is an animated GIF 1/1 (XCOPY) — auto-animates on the piece
       page (its motion is the work), falling back to the still under reduced-motion
       or Reels-off. (E.1) */
@@ -186,7 +186,7 @@ export default function PieceLayout({ image, detailSrc, detailSrcSet, lqip, vide
   const artworkBlock = video ? (
     <PieceVideo src={video.src} poster={video.poster} title={title} original={video.original} />
   ) : interactive ? (
-    <InteractiveArtwork src={interactive.src} poster={image} title={title} aspect={aspect} />
+    <InteractiveArtwork src={interactive.src} poster={image} title={title} aspect={aspect} backdrop={interactive.backdrop} allowSameOrigin={interactive.allowSameOrigin} unmountOnStop={interactive.unmountOnStop} />
   ) : animatedGif ? (
     <PieceGif src={animatedGif.src} poster={detailSrc ?? image ?? undefined} lqip={lqip} title={title} />
   ) : image ? (

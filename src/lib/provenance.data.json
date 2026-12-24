@@ -9511,5 +9511,42 @@
     "mime": "image/svg+xml",
     "gateway": "https://lightyear.myfilebase.com/ipfs/QmUr6jWU32zjgTvtHzur81eCz8YqVrUAbRiVbaRuKpAQmt",
     "pinnedAt": "2026-11-03T10:24:19.236Z"
+  },
+  "performance-operating-system-1": {
+    "storage": "arweave",
+    "source": "https://arweave.net/aTpRPLJo6IsQPMu2rQwmfS352WhIPMRYjiic-TzkmRY",
+    "cid": "QmQ3HUDGhZjMfpx8DshGeCGcufAkhWWq451u3PpzPhtpNx",
+    "sha256": "3e1d0aba23a2506548f990f1be76cc030c4faf49a7e3d3f69a378bf54352e1d4",
+    "bytes": 2493421,
+    "mime": "image/png",
+    "gateway": "https://lightyear.myfilebase.com/ipfs/QmQ3HUDGhZjMfpx8DshGeCGcufAkhWWq451u3PpzPhtpNx",
+    "pinnedAt": "2026-12-24T11:33:02.447Z",
+    "variants": [
+      {
+        "w": 768,
+        "cid": "QmPbCWdTfBtRyT8WaftbMGWV9uCgwQG7yQsGqT4XRK6d2m",
+        "bytes": 193566
+      },
+      {
+        "w": 1280,
+        "cid": "QmNSWuKSkWarFXMix448ENF2Q1sddi9GkRFqenhNHZRY9B",
+        "bytes": 426176
+      },
+      {
+        "w": 1920,
+        "cid": "QmP7FgyMWFtD9mtC7DWDoWTExpmtTeGyU9a5oSDGqinXbF",
+        "bytes": 737728
+      }
+    ],
+    "variantEncoder": "webp-q95-sharpyuv-v2",
+    "lqip": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAAAwBQCdASoYAB8APu1oq08ppiOiMBgIATAdiWkAAC50yIcGFr+0ozbyArji/lbshRxUAAD+8Wn+2K2s56Fm1HcxtDee3OG3xTZcwbljuYw2km1H2TEWMsKeDelduKHwjV5WDpPrvNMlAcUD7shgbBDyTPM3nIdh4yvDOil6twfeaxlJbGZsHSEpYq0sbJ1GBsOAAA==",
+    "animation": {
+      "source": "https://arweave.net/5czl0V1buWLpWAPtG9bifuJ7AZsXYgqaC65TJ4QXYmU",
+      "type": "interactive-html",
+      "pinned": false,
+      "htmlCid": "Qme3R8rT941sNP5Tx8JaGJExcsS1AuY29JSWSVjr5meE2R",
+      "htmlGateway": "https://lightyear.myfilebase.com/ipfs/Qme3R8rT941sNP5Tx8JaGJExcsS1AuY29JSWSVjr5meE2R",
+      "htmlSha256": "19a883d944073ee914dfe576cb40c159d96a019a60ccd2e852ceb45182725a77"
+    }
   }
 }

@@ -2730,5 +2730,29 @@
     "animationUrl": null,
     "onchainSvg": "/art/cope-salada-125.svg",
     "note": "COPE SALADA #125 — Shape L2, animated on-chain SVG (decoded from tokenURI)"
+  },
+  "cryptopunks-6648": {
+    "storage": "onchain",
+    "image": null,
+    "animationUrl": null,
+    "onchainSvg": "/art/all/0xb47e3cd837ddf8e4c57f05d70ab865de6e193bbb-6648.svg",
+    "note": "CryptoPunk — composed from on-chain pixel data"
+  },
+  "cryptopunks-2303": {
+    "storage": "onchain",
+    "image": null,
+    "animationUrl": null,
+    "onchainSvg": "/art/all/0xb47e3cd837ddf8e4c57f05d70ab865de6e193bbb-2303.svg",
+    "note": "CryptoPunk — composed from on-chain pixel data"
+  },
+  "performance-operating-system-1": {
+    "storage": "arweave",
+    "image": "https://arweave.net/aTpRPLJo6IsQPMu2rQwmfS352WhIPMRYjiic-TzkmRY",
+    "animationUrl": "https://arweave.net/5czl0V1buWLpWAPtG9bifuJ7AZsXYgqaC65TJ4QXYmU",
+    "tokenUri": "data:application/json;base64,eyJuYW1lIjoiUmVwZWF0IGFzIG5lY2Vzc2FyeSA6IFBlcmZvcm1hbmNlIE9wZXJhdGluZyBTeXN0ZW0iLCJkZXNjcmlwdGlvbiI6IiJ9",
+    "originalUrl": "https://arweave.net/aTpRPLJo6IsQPMu2rQwmfS352WhIPMRYjiic-TzkmRY",
+    "contentType": "image/png",
+    "medium": "interactive",
+    "animationType": "interactive-html"
   }
 }

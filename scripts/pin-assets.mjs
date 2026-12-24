@@ -253,8 +253,14 @@ for (const slug of slugs) {
     // we just classify so E.1 knows what each one is.
     if (src.animationUrl) {
       const u = src.animationUrl;
-      let type = "unknown";
-      if (/^data:text\/html/i.test(u) || /^data:application\/(xhtml|javascript)/i.test(u)) type = "interactive-html";
+      // An explicit animationType in asset-sources.json wins. A work can carry no
+      // file extension and no resolvable tokenURI (an Arweave-hosted renderer whose
+      // metadata the indexer cached empty at mint), in which case none of the
+      // patterns below can classify it and a human has to say what it is. Same
+      // manual-override route as a hand-added `image`.
+      let type = src.animationType || "unknown";
+      if (type !== "unknown") { /* explicit, leave it */ }
+      else if (/^data:text\/html/i.test(u) || /^data:application\/(xhtml|javascript)/i.test(u)) type = "interactive-html";
       else if (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(u) || /^data:video\//i.test(u)) type = "video";
       else if (/\.gif(\?|$)/i.test(u) || /^data:image\/gif/i.test(u)) type = "gif";
       else if (/generator\.artblocks|\/generator\/|livecode/i.test(u)) type = "interactive-html";

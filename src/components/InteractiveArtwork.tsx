@@ -31,6 +31,9 @@ export default function InteractiveArtwork({
   poster,
   title,
   aspect,
+  backdrop,
+  allowSameOrigin,
+  unmountOnStop = false,
 }: {
   src: string;
   poster?: string | null;
@@ -41,6 +44,21 @@ export default function InteractiveArtwork({
    *  forcing a 1:1 square. Falls back to square for pieces without a
    *  known aspect (pxl-dex, pxl-pod, x0x). */
   aspect?: { w: number; h: number } | null;
+  /** Surface painted behind the sandboxed frame. Only for artworks that
+   *  render themselves transparent when embedded and expect the host to
+   *  supply the ground. Left undefined, nothing is painted and the page
+   *  shows through exactly as before. */
+  backdrop?: string;
+  /** Restore the frame's own gateway origin instead of an opaque one, so
+   *  the artwork can load an HTMLMediaElement (Chrome refuses to in an
+   *  opaque-origin document). Per-piece opt-in, decided in the piece page;
+   *  see the note on INTERACTIVE_FRAME there for why it is safe for a
+   *  cross-origin pin and must never be set for same-origin content. */
+  allowSameOrigin?: boolean;
+  /** Destroy the frame when it stops, instead of hiding it. For works that
+   *  make sound: a hidden frame keeps playing, and a cross-origin frame
+   *  cannot be paused from out here. The work restarts on the next hover. */
+  unmountOnStop?: boolean;
 }) {
   const [running, setRunning] = useState(false);
   const [everRun, setEverRun] = useState(false);
@@ -105,12 +123,21 @@ export default function InteractiveArtwork({
       >
         {/* Iframe stays mounted after first activation and is toggled by
             opacity + pointer-events, so hovering in and out of the artwork
-            doesn't reload the pinned HTML each time. */}
-        {everRun && (
+            doesn't reload the pinned HTML each time. Works that make sound
+            opt out via unmountOnStop. */}
+        {(unmountOnStop ? running : everRun) && (
           <iframe
             src={src}
             title={`${title} (interactive)`}
-            sandbox="allow-scripts"
+            sandbox={
+              allowSameOrigin ? "allow-scripts allow-same-origin" : "allow-scripts"
+            }
+            // Delegates autoplay into the frame. It does not make anything
+            // autoplay: the artwork still waits for the reader to press its
+            // own control. Paired with allowSameOrigin, since a work that
+            // may play sound needs both to be audible.
+            allow={allowSameOrigin ? "autoplay" : undefined}
+            style={backdrop ? { background: backdrop } : undefined}
             className={`absolute inset-0 h-full w-full border-0 transition-opacity duration-150 ${
               running ? "opacity-100" : "opacity-0 pointer-events-none"
             }`}

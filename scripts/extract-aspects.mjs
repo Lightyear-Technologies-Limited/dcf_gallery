@@ -56,7 +56,29 @@ if (!fs.existsSync(ART_DIR)) {
   process.exit(1);
 }
 
-const map = {};
+// Start from whatever is already recorded, and from the hand-owned overrides,
+// rather than from nothing.
+//
+// `public/art/optimized` is gitignored, so a normal clone holds only the
+// handful of files that piece happens to need - on a fresh checkout it is 22
+// of 324. Building the map from scratch therefore DELETED 302 entries and the
+// build still passed; every tall piece silently letterboxed into the 4:3
+// fallback. Seeding from the existing file means a partial art directory can
+// only add or refresh entries, never drop them.
+const existing = fs.existsSync(OUT)
+  ? JSON.parse(fs.readFileSync(OUT, 'utf8'))
+  : {};
+
+// Hand-owned entries for pieces whose artwork lives only on the pin gateway
+// and so has no local file to measure. Same manual-override route as
+// scripts/asset-sources.json. Keyed `{contract}-{tokenId}`, lowercase.
+const MANUAL = 'scripts/aspects.manual.json';
+const manual = fs.existsSync(MANUAL)
+  ? JSON.parse(fs.readFileSync(MANUAL, 'utf8'))
+  : {};
+
+const map = { ...existing, ...manual };
+const before = Object.keys(existing).length;
 let total = 0;
 let bad = 0;
 for (const f of fs.readdirSync(ART_DIR)) {
@@ -65,9 +87,25 @@ for (const f of fs.readdirSync(ART_DIR)) {
   const dims = getDims(buf);
   if (!dims) { bad++; continue; }
   const key = f.replace(/\.webp$/, '').toLowerCase();
+  // getArtworkAspect only ever looks up `{contract}-{tokenId}`, so a
+  // filename in any other shape (the `curated-*` samples) produces a key
+  // nothing can read. Skip those rather than ship dead entries.
+  if (!/^0x[0-9a-f]{40}-/.test(key)) continue;
   map[key] = { w: dims[0], h: dims[1] };
   total++;
 }
 
+const after = Object.keys(map).length;
+if (after < before) {
+  console.error(
+    `Refusing to write: ${OUT} would drop from ${before} to ${after} entries.`
+  );
+  process.exit(1);
+}
+
 fs.writeFileSync(OUT, JSON.stringify(map, null, 2) + '\n');
-console.log(`Wrote ${OUT}: ${total} entries (${bad} unparseable)`);
+console.log(
+  `Wrote ${OUT}: ${after} entries ` +
+    `(${total} measured locally, ${Object.keys(manual).length} manual, ` +
+    `${bad} unparseable)`
+);
