@@ -95,13 +95,57 @@ Do NOT run this if you only added pieces to existing collections at default posi
 
 ### 6. Verify
 
+#### 6.1 Run the gate CI will run
+
+CI runs lint, typecheck, `audit`, `audit:slugs`, `content`, build, then the
+Playwright specs. Run it yourself first. It is seconds of work and it is the
+difference between a clean PR and a red one.
+
+> ⚠ **Stop any dev server before you build.** On Windows, running
+> `npm run build` while `next dev` is live corrupts `.next` (Turbopack panic).
+> Another Claude session may have one up. Delete `.next` before restarting dev
+> after a production build.
+
 ```bash
+npm run content      # Zod-validates the editorial copy
+npm run audit        # every piece resolves to a servable image
+npm run audit:slugs  # every slug-keyed reference still resolves
+npm run typecheck
+npm run lint
 npm run build
 ```
 
-Must compile cleanly and statically generate every piece page without error.
+The fast three come first on purpose: about a second each, and they are the ones
+that catch *this* workflow's mistakes.
 
-Then start the dev server and visit each new piece page:
+- **`npm run audit` is the one that matters most here.** It confirms every piece
+  in `data.ts` resolves to a servable image: a pinned gateway CID, a local file,
+  or a Punk SVG. A piece you appended in step 1 whose pin quietly failed in step
+  3 still builds green and still ships a broken image across the site. This is
+  the check that catches it, and it is why the build alone is not enough.
+- **`npm run audit:slugs`** matters whenever you touched `curation.json` in step
+  5. A mistyped slug there points at an entity that does not exist, and the page
+  simply renders nothing rather than erroring.
+- **`npm run build`** must compile cleanly and statically generate every piece
+  page. It remains the primary check.
+
+#### 6.2 Confirm the pins actually took
+
+If step 3 pinned anything, prove it is retrievable rather than assuming:
+
+```bash
+npm run verify-pins -- --only <comma-separated-new-slugs>
+```
+
+This re-fetches each CID from the gateway and re-checks its sha256 against the
+hash recorded at pin time. A Filebase permissions failure leaves `"error"`
+placeholders that look plausible in a diff (see Special cases); this is what
+tells a real pin from one of those. Punks are expected to be absent here, since
+their SVGs serve from `/art/all/` rather than the gateway.
+
+#### 6.3 Look at the pages
+
+Start the dev server and visit each new piece page:
 
 ```bash
 npm run dev
@@ -114,7 +158,14 @@ Per the doc, a correctly-onboarded raster piece shows:
 - LQIP blur-up rendering
 
 A correctly-onboarded **Punk** shows:
-- The on-chain SVG served raw from `/art/all/0xb47e3cd…-{tokenId}.svg` (no variants — vector)
+- The on-chain SVG served raw from `/art/all/0xb47e3cd…-{tokenId}.svg` (no variants, vector)
+
+Then check the thing no script checks: that the **artist and collection on the
+page are the ones you intended**. A piece hung on the wrong `artistSlug`, or a
+new collection whose displayed name is really a platform ("Art Blocks",
+"Foundation") rather than the work, builds green, passes every audit above, and
+looks finished. Nothing downstream will tell you.
+
 
 ### 7. Ask, then branch, commit and open a PR
 
@@ -191,5 +242,7 @@ When the workflow completes, report:
 - Where each piece was placed (row by row if curation changed)
 - CIDs pinned (count, or "N rasters + M Punks"), or which pins failed and why
 - Any gaps still needing a human (named)
-- Confirm the build is green
+- Confirm the local gate is green, naming it: `content`, `audit`, `audit:slugs`,
+  `typecheck`, `lint`, `build`. If you skipped one, say which and why
+- Confirm the new pins verified (`verify-pins`), or name the slugs that did not
 - Branch + PR link, and that it is **not live until merged**
