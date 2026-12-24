@@ -235,13 +235,17 @@ export default async function PiecePage({
   //   does concede is storage on the gateway origin, shared with our other
   //   pins - public content, no credentials. Do not switch this on for a piece
   //   served from our own domain.
+  //
+  // unmountOnStop: destroy the frame on Off / pointer-leave so its sound stops
+  //   too. Every other piece keeps its frame mounted and resumes on hover.
   const INTERACTIVE_FRAME: Record<
     string,
-    { backdrop?: string; allowSameOrigin?: boolean }
+    { backdrop?: string; allowSameOrigin?: boolean; unmountOnStop?: boolean }
   > = {
     "performance-operating-system-1": {
       backdrop: "#000000",
       allowSameOrigin: true,
+      unmountOnStop: true,
     },
   };
   const interactiveMotion = getMotion(piece.slug);

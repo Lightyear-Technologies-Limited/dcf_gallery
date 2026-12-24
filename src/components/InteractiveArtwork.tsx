@@ -33,6 +33,7 @@ export default function InteractiveArtwork({
   aspect,
   backdrop,
   allowSameOrigin,
+  unmountOnStop = false,
 }: {
   src: string;
   poster?: string | null;
@@ -54,8 +55,13 @@ export default function InteractiveArtwork({
    *  see the note on INTERACTIVE_FRAME there for why it is safe for a
    *  cross-origin pin and must never be set for same-origin content. */
   allowSameOrigin?: boolean;
+  /** Destroy the frame when it stops, instead of hiding it. For works that
+   *  make sound: a hidden frame keeps playing, and a cross-origin frame
+   *  cannot be paused from out here. The work restarts on the next hover. */
+  unmountOnStop?: boolean;
 }) {
   const [running, setRunning] = useState(false);
+  const [everRun, setEverRun] = useState(false);
   const [isSmall, setIsSmall] = useState(false);
   const { mode, reduced } = useMotion();
 
@@ -68,6 +74,7 @@ export default function InteractiveArtwork({
   }, []);
 
   const activate = useCallback(() => {
+    setEverRun(true);
     setRunning(true);
   }, []);
 
@@ -114,23 +121,11 @@ export default function InteractiveArtwork({
         onMouseEnter={onEnter}
         onMouseLeave={onLeave}
       >
-        {/* The frame is mounted only while running, and torn down when the
-            reader's Media preference says stop (Off, or pointer-leave in
-            Hover mode).
-
-            It used to stay mounted and merely fade to opacity-0, to avoid
-            re-fetching the pinned HTML on every hover. But a work can make
-            SOUND: Operator's Performance Operating System carries a synth
-            and a score. A hidden-but-live frame kept playing audio with
-            nothing on screen to explain it, and the Media control could not
-            silence it, because a cross-origin sandboxed frame exposes no
-            handle to pause from out here. Destroying the frame is the only
-            thing that reliably stops it.
-
-            The old cost is mostly gone anyway: the gateway serves these with
-            `Cache-Control: immutable, max-age=29030400`, so a remount is a
-            cache hit rather than a download. */}
-        {running && (
+        {/* Iframe stays mounted after first activation and is toggled by
+            opacity + pointer-events, so hovering in and out of the artwork
+            doesn't reload the pinned HTML each time. Works that make sound
+            opt out via unmountOnStop. */}
+        {(unmountOnStop ? running : everRun) && (
           <iframe
             src={src}
             title={`${title} (interactive)`}
@@ -143,7 +138,9 @@ export default function InteractiveArtwork({
             // may play sound needs both to be audible.
             allow={allowSameOrigin ? "autoplay" : undefined}
             style={backdrop ? { background: backdrop } : undefined}
-            className="absolute inset-0 h-full w-full border-0"
+            className={`absolute inset-0 h-full w-full border-0 transition-opacity duration-150 ${
+              running ? "opacity-100" : "opacity-0 pointer-events-none"
+            }`}
           />
         )}
         {poster && (
