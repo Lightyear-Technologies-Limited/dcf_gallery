@@ -31,6 +31,8 @@ export default function InteractiveArtwork({
   poster,
   title,
   aspect,
+  backdrop,
+  allowSameOrigin,
 }: {
   src: string;
   poster?: string | null;
@@ -41,9 +43,19 @@ export default function InteractiveArtwork({
    *  forcing a 1:1 square. Falls back to square for pieces without a
    *  known aspect (pxl-dex, pxl-pod, x0x). */
   aspect?: { w: number; h: number } | null;
+  /** Surface painted behind the sandboxed frame. Only for artworks that
+   *  render themselves transparent when embedded and expect the host to
+   *  supply the ground. Left undefined, nothing is painted and the page
+   *  shows through exactly as before. */
+  backdrop?: string;
+  /** Restore the frame's own gateway origin instead of an opaque one, so
+   *  the artwork can load an HTMLMediaElement (Chrome refuses to in an
+   *  opaque-origin document). Per-piece opt-in, decided in the piece page;
+   *  see the note on INTERACTIVE_FRAME there for why it is safe for a
+   *  cross-origin pin and must never be set for same-origin content. */
+  allowSameOrigin?: boolean;
 }) {
   const [running, setRunning] = useState(false);
-  const [everRun, setEverRun] = useState(false);
   const [isSmall, setIsSmall] = useState(false);
   const { mode, reduced } = useMotion();
 
@@ -56,7 +68,6 @@ export default function InteractiveArtwork({
   }, []);
 
   const activate = useCallback(() => {
-    setEverRun(true);
     setRunning(true);
   }, []);
 
@@ -103,17 +114,36 @@ export default function InteractiveArtwork({
         onMouseEnter={onEnter}
         onMouseLeave={onLeave}
       >
-        {/* Iframe stays mounted after first activation and is toggled by
-            opacity + pointer-events, so hovering in and out of the artwork
-            doesn't reload the pinned HTML each time. */}
-        {everRun && (
+        {/* The frame is mounted only while running, and torn down when the
+            reader's Media preference says stop (Off, or pointer-leave in
+            Hover mode).
+
+            It used to stay mounted and merely fade to opacity-0, to avoid
+            re-fetching the pinned HTML on every hover. But a work can make
+            SOUND: Operator's Performance Operating System carries a synth
+            and a score. A hidden-but-live frame kept playing audio with
+            nothing on screen to explain it, and the Media control could not
+            silence it, because a cross-origin sandboxed frame exposes no
+            handle to pause from out here. Destroying the frame is the only
+            thing that reliably stops it.
+
+            The old cost is mostly gone anyway: the gateway serves these with
+            `Cache-Control: immutable, max-age=29030400`, so a remount is a
+            cache hit rather than a download. */}
+        {running && (
           <iframe
             src={src}
             title={`${title} (interactive)`}
-            sandbox="allow-scripts"
-            className={`absolute inset-0 h-full w-full border-0 transition-opacity duration-150 ${
-              running ? "opacity-100" : "opacity-0 pointer-events-none"
-            }`}
+            sandbox={
+              allowSameOrigin ? "allow-scripts allow-same-origin" : "allow-scripts"
+            }
+            // Delegates autoplay into the frame. It does not make anything
+            // autoplay: the artwork still waits for the reader to press its
+            // own control. Paired with allowSameOrigin, since a work that
+            // may play sound needs both to be audible.
+            allow={allowSameOrigin ? "autoplay" : undefined}
+            style={backdrop ? { background: backdrop } : undefined}
+            className="absolute inset-0 h-full w-full border-0"
           />
         )}
         {poster && (

@@ -40,16 +40,33 @@ const man = JSON.parse(readFileSync(OUT, "utf8"));
 const targets = Object.entries(man).filter(
   ([, v]) =>
     v.animation && v.animation.type === "interactive-html" &&
-    v.animation.source?.startsWith("data:") && (REFRESH || !v.animation.htmlCid),
+    (v.animation.source?.startsWith("data:") ||
+      /^https?:\/\//i.test(v.animation.source || "")) &&
+    (REFRESH || !v.animation.htmlCid),
 );
 
 console.log(`Pinning ${targets.length} interactive HTML pieces…`);
 let ok = 0, fail = 0;
 for (const [slug, v] of targets) {
   try {
-    const m = v.animation.source.match(/^data:text\/html;base64,([\s\S]*)$/);
-    if (!m) { console.log(`  skip ${slug}: not base64 html`); continue; }
-    const buf = Buffer.from(m[1], "base64");
+    // Two shapes of source. Most of these are fully on-chain works whose HTML
+    // arrives as a data: URI. A work can instead host its renderer off-chain
+    // (Arweave), in which case we fetch it once and pin that exact byte string,
+    // so the gallery serves a copy it controls rather than depending on someone
+    // else's gateway staying up. htmlSha256 below records what we pinned.
+    let buf;
+    if (v.animation.source.startsWith("data:")) {
+      const m = v.animation.source.match(/^data:text\/html;base64,([\s\S]*)$/);
+      if (!m) { console.log(`  skip ${slug}: not base64 html`); continue; }
+      buf = Buffer.from(m[1], "base64");
+    } else {
+      const res = await fetch(v.animation.source, { redirect: "follow" });
+      if (!res.ok) { console.log(`  ✗ ${slug}: fetch ${res.status}`); fail++; continue; }
+      buf = Buffer.from(await res.arrayBuffer());
+      if (!/^\s*<(!doctype|html)/i.test(buf.subarray(0, 200).toString("utf8"))) {
+        console.log(`  ✗ ${slug}: fetched source is not HTML`); fail++; continue;
+      }
+    }
     const key = `interactive/${slug}.html`;
     await s3.send(new PutObjectCommand({ Bucket: BUCKET, Key: key, Body: buf, ContentType: "text/html; charset=utf-8" }));
     const head = await s3.send(new HeadObjectCommand({ Bucket: BUCKET, Key: key }));

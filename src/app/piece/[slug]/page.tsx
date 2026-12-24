@@ -126,7 +126,7 @@ export default async function PiecePage({
   // aren't in Raster's token index but exist on Raster's slug-based
   // /artwork/ pages, so we override those explicitly.
   const RASTER_CONTRACT_OVERRIDES: Record<string, string> = {
-    // Operator, Repeat as Necessary - all 4 pieces share the series artwork page.
+    // Operator, Repeat as necessary - all 4 pieces share the series artwork page.
     "0x99a9b7c1116f9ceeb1652de04d5969cce509b069":
       "https://www.raster.art/artwork/repeat-as-necessary-by-operator",
     // XCOPY, Cope Salada (single-piece contract).
@@ -207,10 +207,47 @@ export default async function PiecePage({
   // `data:` URI: the artwork spawns a Web Worker from a blob URL, which browsers
   // block inside a `data:`/opaque-origin document — so the data-URI iframe paints
   // a black square, while the https gateway origin runs it correctly.
+  //
+  // Per-piece frame accommodations, opt-in by slug. The default stays the
+  // strictest thing that works, so a new interactive piece inherits full
+  // isolation and an untouched backdrop until someone deliberately relaxes it.
+  //
+  // backdrop: some works draw themselves transparent when framed, assuming the
+  //   host supplies the surface. Operator's Performance Operating System sets
+  //   `html.embedded body { background: 0 0 }` so a marketplace shows through.
+  //   On this gallery's eggshell that turns white line-work invisible. The
+  //   Asendorf works paint every pixel, so a backdrop behind them would be both
+  //   invisible and a lie about their edges - hence opt-in, not a default.
+  //
+  // allowSameOrigin: Chrome cannot load an HTMLMediaElement inside an
+  //   opaque-origin document, and `sandbox="allow-scripts"` alone makes the
+  //   frame opaque. Operator's score is a `new Audio()`, so without this the
+  //   work fetches its .m4a and then stays silent - verified as a controlled
+  //   A/B (allow-scripts: NotSupportedError; + allow-same-origin: plays),
+  //   with and without CORS headers to rule CORS out.
+  //
+  //   This is safe HERE and is not a general licence. The pinned copy is served
+  //   from lightyear.myfilebase.com, which is cross-origin to this site, so the
+  //   frame gets back its own gateway origin, never ours: it still cannot reach
+  //   this page's DOM, cookies or storage. The notorious `allow-scripts
+  //   allow-same-origin` pairing is only an escape hatch when the framed
+  //   document shares the embedder's origin, which this one does not. What it
+  //   does concede is storage on the gateway origin, shared with our other
+  //   pins - public content, no credentials. Do not switch this on for a piece
+  //   served from our own domain.
+  const INTERACTIVE_FRAME: Record<
+    string,
+    { backdrop?: string; allowSameOrigin?: boolean }
+  > = {
+    "performance-operating-system-1": {
+      backdrop: "#000000",
+      allowSameOrigin: true,
+    },
+  };
   const interactiveMotion = getMotion(piece.slug);
   const interactive =
     interactiveMotion?.type === "interactive"
-      ? { src: interactiveMotion.src }
+      ? { src: interactiveMotion.src, ...INTERACTIVE_FRAME[piece.slug] }
       : undefined;
   // Animated GIF 1/1s (XCOPY): the motion *is* the work, so the piece page
   // auto-animates the GIF by default (still as placeholder; reduced-motion /

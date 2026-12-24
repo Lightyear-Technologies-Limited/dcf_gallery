@@ -14,7 +14,8 @@
     "pxl-pod": "PXL POD",
     "cryptopunks": "CryptoPunks",
     "human-unreadable": "Human Unreadable",
-    "repeat-as-necessary": "Repeat as Necessary",
+    "repeat-as-necessary": "Repeat as necessary",
+    "performance-operating-system": "Repeat as necessary Performance Operating System",
     "winds-of-yawanawa": "Winds of Yawanawá",
     "dataland-biome-lumina": "Biome Lumina",
     "synthetic-dreams": "Synthetic Dreams",
@@ -82,6 +83,7 @@
     ],
     "operator": [
       "human-unreadable",
+      "performance-operating-system",
       "repeat-as-necessary"
     ]
   },
